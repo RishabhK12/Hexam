@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from enum import StrEnum
 
 from pydantic import Field
@@ -198,7 +199,9 @@ class OptimizeRequest(HexamModel):
     weights: PenaltyWeights = Field(default_factory=PenaltyWeights)
     time_limit_seconds: float = Field(default=20.0, gt=0, le=300)
     random_seed: int = Field(default=0, ge=0)
-    num_workers: int = Field(default=8, ge=1, le=32)
+    num_workers: int = Field(
+        default=int(os.environ.get("HEXAM_SOLVER_WORKERS", "8")), ge=1, le=32, validate_default=True
+    )
     strategy: OptimizationStrategy = OptimizationStrategy.HYBRID
     hard_constraints: HardConstraints = Field(default_factory=HardConstraints)
     evaluation: EvaluationSettings = Field(default_factory=EvaluationSettings)
